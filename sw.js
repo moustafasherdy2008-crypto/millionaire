@@ -1,5 +1,5 @@
 /* عامل الخدمة — يعمل التطبيق بدون إنترنت بعد أول تحميل */
-var CACHE_VERSION = 'msw-millionaire-v5';
+var CACHE_VERSION = 'msw-millionaire-v6-web-credit';
 
 var PRECACHE = [
   './',
