@@ -16,6 +16,12 @@
   --green: #35d07f;
   --red: #ff4d5e;
   --radius: 16px;
+  --glow-1: #1c2f63;
+  --glow-2: #14224a;
+  --card-a: rgba(30, 45, 92, 0.78);
+  --card-b: rgba(11, 17, 40, 0.92);
+  --ans-a: rgba(24, 38, 80, 0.88);
+  --ans-b: rgba(10, 16, 38, 0.94);
   --font: "Segoe UI", "Noto Naskh Arabic", "Noto Kufi Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif;
 }
 
@@ -114,8 +120,8 @@ body {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(120% 80% at 50% -10%, #1c2f63 0%, rgba(28, 47, 99, 0) 55%),
-    radial-gradient(100% 60% at 50% 110%, #14224a 0%, rgba(20, 34, 74, 0) 60%),
+    radial-gradient(120% 80% at 50% -10%, var(--glow-1) 0%, transparent 55%),
+    radial-gradient(100% 60% at 50% 110%, var(--glow-2) 0%, transparent 60%),
     linear-gradient(180deg, var(--bg-2) 0%, var(--bg-3) 45%, var(--bg-1) 100%);
   overflow: hidden;
 }
@@ -332,6 +338,7 @@ body {
 }
 
 .play-body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -376,6 +383,20 @@ body {
 .q-counter b { font-size: 16px; color: var(--text); }
 .q-counter-sep { color: #6f679a; }
 
+.coupon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(232, 191, 92, 0.12);
+  border: 1px solid var(--line);
+  color: var(--gold-1);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.coupon-chip-mark { font-size: 9px; color: var(--gold-2); }
+
 .timer {
   position: relative;
   width: 46px;
@@ -411,7 +432,7 @@ body {
   min-height: 132px;
   padding: 16px 16px 18px;
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(30, 45, 92, 0.78), rgba(11, 17, 40, 0.92));
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
   border: 1px solid var(--line);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   display: flex;
@@ -467,7 +488,7 @@ body {
   color: var(--text);
   font-size: 14.5px;
   line-height: 1.35;
-  background: linear-gradient(180deg, rgba(24, 38, 80, 0.88), rgba(10, 16, 38, 0.94));
+  background: linear-gradient(180deg, var(--ans-a), var(--ans-b));
   border: 1px solid rgba(120, 148, 210, 0.32);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
   transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.3s ease;
@@ -640,7 +661,7 @@ body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column-reverse;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 3px;
 }
 .ladder-item {
@@ -825,4 +846,256 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ================= الكوبونات والمتجر ================= */
+.wallet-card {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  backdrop-filter: blur(8px);
+}
+.wallet-info { display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.wallet-label { font-size: 12.5px; color: var(--text-dim); }
+.wallet-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--gold-1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.btn-shop {
+  font-family: inherit;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-shop:active { transform: scale(0.97); }
+
+.result-coupons {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gold-1);
+  background: rgba(232, 191, 92, 0.12);
+  border: 1px solid var(--line);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.coupon-float {
+  position: absolute;
+  z-index: 30;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffedb8, var(--gold-2));
+  color: #2a1a05;
+  font-size: 14px;
+  font-weight: 800;
+  pointer-events: none;
+  animation: couponUp 1.15s ease forwards;
+}
+@keyframes couponUp {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(0.9); }
+  22% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
+}
+
+/* ---------- شاشة المتجر ---------- */
+#screen-shop { overflow-y: auto; }
+.shop-inner {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 16px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.shop-title { margin: 0; font-size: 19px; font-weight: 800; }
+.shop-back {
+  font-family: inherit;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.shop-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(232, 191, 92, 0.12);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.shop-wallet b { font-size: 16px; color: var(--gold-1); font-variant-numeric: tabular-nums; }
+
+.shop-hint { margin: 0; font-size: 13px; line-height: 1.65; color: var(--text-dim); }
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.style-card {
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.style-card.is-active { border-color: var(--gold-2); box-shadow: 0 0 0 1px var(--gold-2), 0 10px 26px rgba(0, 0, 0, 0.35); }
+
+.style-preview {
+  position: relative;
+  height: 74px;
+  border-radius: 11px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  padding-bottom: 9px;
+  overflow: hidden;
+}
+.style-preview .sw { width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+
+.style-meta { display: flex; flex-direction: column; gap: 1px; }
+.style-name { margin: 0; font-size: 13.5px; font-weight: 700; }
+.style-price { margin: 0; font-size: 12px; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+
+.style-btn {
+  font-family: inherit;
+  width: 100%;
+  padding: 9px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #ffedb8, var(--gold-2));
+  color: #2a1a05;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.style-btn.is-current { background: rgba(255, 255, 255, 0.08); color: var(--text-dim); border-color: rgba(255, 255, 255, 0.14); cursor: default; }
+.style-btn.is-locked { background: rgba(255, 255, 255, 0.05); color: #7d74a3; border-color: rgba(255, 255, 255, 0.1); cursor: not-allowed; }
+.style-btn.is-buy { animation: none; }
+.style-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.shop-note { margin: 4px 0 0; font-size: 11.5px; color: #6f679a; text-align: center; }
+
+.shop-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%, 14px);
+  background: rgba(7, 12, 28, 0.96);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: 88vw;
+  text-align: center;
+  z-index: 60;
+}
+.shop-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 620px) {
+  .shop-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ================= الأنماط ================= */
+html[data-style="emerald"] {
+  --bg-1: #04120e; --bg-2: #0b2a23; --bg-3: #061a15;
+  --gold-1: #d9ffe9; --gold-2: #54d6a6; --gold-3: #2b8f6e;
+  --violet: #1f7a5c; --line: rgba(84, 214, 166, 0.3);
+  --glow-1: #155b47; --glow-2: #0e3d31;
+  --card-a: rgba(18, 62, 52, 0.8); --card-b: rgba(5, 20, 16, 0.93);
+  --ans-a: rgba(14, 52, 43, 0.9); --ans-b: rgba(4, 17, 13, 0.95);
+  --panel: rgba(6, 26, 21, 0.84); --panel-solid: #071d17;
+}
+html[data-style="ruby"] {
+  --bg-1: #14040a; --bg-2: #2a0b16; --bg-3: #1a060e;
+  --gold-1: #ffe0e5; --gold-2: #ff8b9c; --gold-3: #b03a54;
+  --violet: #8f1f3a; --line: rgba(255, 139, 156, 0.3);
+  --glow-1: #5e162c; --glow-2: #3d0f1e;
+  --card-a: rgba(70, 18, 33, 0.8); --card-b: rgba(24, 6, 13, 0.93);
+  --ans-a: rgba(58, 15, 28, 0.9); --ans-b: rgba(20, 5, 11, 0.95);
+  --panel: rgba(28, 7, 15, 0.84); --panel-solid: #200810;
+}
+html[data-style="royal"] {
+  --bg-1: #0a0518; --bg-2: #1d0f3d; --bg-3: #120a28;
+  --gold-1: #f0e4ff; --gold-2: #c9a3ff; --gold-3: #8a5ad0;
+  --violet: #6b3fc4; --line: rgba(201, 163, 255, 0.3);
+  --glow-1: #452a86; --glow-2: #2d1b5c;
+  --card-a: rgba(48, 26, 92, 0.8); --card-b: rgba(15, 8, 33, 0.93);
+  --ans-a: rgba(40, 22, 78, 0.9); --ans-b: rgba(12, 7, 28, 0.95);
+  --panel: rgba(20, 11, 42, 0.84); --panel-solid: #180d33;
+}
+html[data-style="turquoise"] {
+  --bg-1: #03141a; --bg-2: #062a33; --bg-3: #041d24;
+  --gold-1: #e2fbff; --gold-2: #6fe3ff; --gold-3: #2f9cb8;
+  --violet: #0e7f96; --line: rgba(111, 227, 255, 0.3);
+  --glow-1: #0f5566; --glow-2: #0a3c49;
+  --card-a: rgba(10, 58, 70, 0.8); --card-b: rgba(3, 20, 26, 0.93);
+  --ans-a: rgba(8, 48, 58, 0.9); --ans-b: rgba(3, 17, 22, 0.95);
+  --panel: rgba(4, 25, 31, 0.84); --panel-solid: #041c23;
+}
+html[data-style="gold"] {
+  --bg-1: #120d02; --bg-2: #2a1f06; --bg-3: #1b1304;
+  --gold-1: #fff4cf; --gold-2: #ffd66b; --gold-3: #c99b32;
+  --violet: #a8802a; --line: rgba(255, 214, 107, 0.34);
+  --glow-1: #5c440f; --glow-2: #3d2d09;
+  --card-a: rgba(72, 54, 14, 0.8); --card-b: rgba(24, 18, 4, 0.93);
+  --ans-a: rgba(58, 44, 11, 0.9); --ans-b: rgba(20, 15, 3, 0.95);
+  --panel: rgba(28, 21, 5, 0.85); --panel-solid: #211805;
+}
+html[data-style="midnight"] {
+  --bg-1: #030305; --bg-2: #101018; --bg-3: #08080d;
+  --gold-1: #f2f2f8; --gold-2: #d9d9e6; --gold-3: #8d8da6;
+  --violet: #5a5a7a; --line: rgba(217, 217, 230, 0.26);
+  --glow-1: #24243a; --glow-2: #16161f;
+  --card-a: rgba(24, 24, 34, 0.86); --card-b: rgba(6, 6, 10, 0.95);
+  --ans-a: rgba(20, 20, 29, 0.92); --ans-b: rgba(5, 5, 9, 0.96);
+  --panel: rgba(12, 12, 18, 0.88); --panel-solid: #0d0d14;
+}
+
+@media (max-width: 410px) {
+  .chip { padding: 7px 10px; font-size: 11.5px; gap: 5px; }
+  .q-counter { font-size: 12px; }
+  .q-counter b { font-size: 14px; }
+  .coupon-chip { padding: 6px 9px; font-size: 12px; }
+  .timer { width: 42px; height: 42px; }
+  .timer-num { font-size: 15px; }
 }

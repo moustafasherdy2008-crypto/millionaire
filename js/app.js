@@ -1,14 +1,16 @@
-/* من سيربح المليون — منطق اللعبة */
+/* من سيربح الكوبون — منطق اللعبة */
 (function () {
   'use strict';
 
-  var PRIZES = [1000, 2000, 3000, 5000, 10000, 20000, 30000, 50000, 75000, 150000, 250000, 400000, 600000, 800000, 1000000];
+  var PRIZES = [5, 10, 15, 20, 25, 35, 45, 55, 70, 90, 120, 160, 210, 300, 425];
+  var COUPON_PER_ANSWER = 5;
   var TIERS = ['easy', 'easy', 'easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'medium', 'medium', 'hard', 'hard', 'hard', 'hard', 'hard'];
   var TOTAL = PRIZES.length;
   var TIME_LIMIT = 45;
   var LETTERS = ['أ', 'ب', 'ج', 'د'];
-  var STORE_KEY = 'msw-millionaire-best-v1';
+  var STORE_KEY = 'msw-millionaire-best-v2';
   var SAFE_AT = [5, 10]; /* نقطتا الأمان: بعد السؤال 5 وبعد السؤال 10 */
+  /* سلم الكوبونات: القمة 425، ومعها 75 من خمسة عشر إجابة صحيحة = 500 كوبون لجولة كاملة */
 
   function $(id) { return document.getElementById(id); }
 
@@ -120,6 +122,8 @@
       lastCat = chosen.c;
     }
 
+    if (window.SHOP) window.SHOP.resetGame();
+
     state = {
       order: order,
       pools: pools,
@@ -128,6 +132,7 @@
       busy: false,
       resolved: false,
       used: { fifty: false, phone: false, audience: false, switch: false },
+      answerCoupons: 0,
       deadline: 0,
       left: TIME_LIMIT
     };
@@ -135,7 +140,7 @@
 
   /* ---------- الشاشات ---------- */
   function show(id) {
-    ['screen-start', 'screen-game', 'screen-result'].forEach(function (s) {
+    ['screen-start', 'screen-game', 'screen-result', 'screen-shop'].forEach(function (s) {
       $(s).classList.toggle('is-active', s === id);
     });
     window.scrollTo(0, 0);
@@ -207,8 +212,8 @@
     $('qNumber').textContent = state.index + 1;
     $('qCat').textContent = q.c;
     $('qText').textContent = q.q;
-    $('qStake').textContent = money(PRIZES[state.index]);
-    $('chipPrize').textContent = money(PRIZES[state.index]);
+    $('qStake').textContent = '◆ ' + money(PRIZES[state.index]);
+    $('chipPrize').textContent = '◆ ' + money(PRIZES[state.index]);
 
     answerEls.forEach(function (btn, i) {
       btn.className = 'answer';
@@ -249,6 +254,8 @@
         return;
       }
 
+      state.answerCoupons += COUPON_PER_ANSWER;
+      if (window.SHOP) window.SHOP.award(COUPON_PER_ANSWER);
       tone(880, 0.16, 'sine', 0.05);
       state.resolved = true;
       setTimeout(function () {
@@ -287,12 +294,18 @@
     stopTimer();
     hidePanel();
 
-    var won = amountFor(info.passed);
+    var ladderCoupons = amountFor(info.passed);
+    var fromAnswers = state.answerCoupons || 0;
+    var won = ladderCoupons + fromAnswers;
+    if (ladderCoupons > 0 && window.SHOP) window.SHOP.award(ladderCoupons, true);
+
     var screen = $('screen-result');
     screen.classList.toggle('is-win', info.reason === 'win');
 
     $('resultBadge').textContent = info.reason === 'win' ? '★' : '✕';
-    $('resultTitle').textContent = info.reason === 'win' ? 'مبروك! ربحت المليون' : 'انتهت اللعبة';
+    $('resultTitle').textContent = info.reason === 'win'
+      ? 'مبروك! ربحت ' + money(won) + ' كوبون'
+      : 'انتهت اللعبة';
     $('resultAmount').textContent = money(won);
 
     var line = '';
@@ -307,13 +320,15 @@
 
     var detail = '';
     if (info.reason === 'win') {
-      detail = 'أنت الآن على قمة السلم.';
+      detail = money(ladderCoupons) + ' كوبون من سلم الكوبونات + ' + money(fromAnswers) + ' من ' + TOTAL + ' إجابة صحيحة.';
     } else if (info.passed >= 10) {
-      detail = 'وصلت إلى السؤال ' + info.level + ' وتجاوزت نقطة الأمان الثانية، فاحتفظت بمبلغ 150,000.';
+      detail = 'تجاوزت نقطة الأمان الثانية، فاحتفظت بـ ' + money(ladderCoupons) + ' كوبون من السلم ومعها ' + money(fromAnswers) + ' من إجاباتك الصحيحة.';
     } else if (info.passed >= 5) {
-      detail = 'وصلت إلى السؤال ' + info.level + ' وتجاوزت نقطة الأمان الأولى، فاحتفظت بمبلغ 10,000.';
+      detail = 'تجاوزت نقطة الأمان الأولى، فاحتفظت بـ ' + money(ladderCoupons) + ' كوبون من السلم ومعها ' + money(fromAnswers) + ' من إجاباتك الصحيحة.';
+    } else if (fromAnswers > 0) {
+      detail = 'لم تتجاوز نقطة الأمان الأولى، فبقيت معك ' + money(fromAnswers) + ' كوبون من إجاباتك الصحيحة.';
     } else {
-      detail = 'لم تتجاوز نقطة الأمان الأولى (السؤال 5)، لذلك لم تربح مبلغًا هذه المرة.';
+      detail = 'لم تتجاوز نقطة الأمان الأولى ولم تجب بشكل صحيح، فلم تربح كوبونات هذه الجولة.';
     }
     $('resultDetail').textContent = detail;
 
@@ -326,6 +341,16 @@
     }
     $('resultRecord').hidden = !record;
     paintBest();
+
+    var couponsEl = $('resultCoupons');
+    if (couponsEl) {
+      if (won > 0 && window.SHOP) {
+        couponsEl.textContent = 'أُضيفت إلى رصيدك · رصيدك الآن ' + money(window.SHOP.balance()) + ' كوبون';
+        couponsEl.hidden = false;
+      } else {
+        couponsEl.hidden = true;
+      }
+    }
 
     if (info.reason === 'win') {
       tone(660, 0.2, 'sine', 0.05);
@@ -547,6 +572,7 @@
     paintBest();
     hookBrandLogo();
     bind();
+    if (window.SHOP) window.SHOP.init();
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', function () {
@@ -561,5 +587,11 @@
     init();
   }
 
-  window.__millionaire = { state: function () { return state; }, bank: BANK, startGame: startGame, choose: choose };
+  window.__millionaire = {
+    state: function () { return state; },
+    bank: BANK,
+    startGame: startGame,
+    choose: choose,
+    paintBest: paintBest
+  };
 })();

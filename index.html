@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05081a">
-<meta name="description" content="من سيربح المليون - لعبة أسئلة عربية بجوائز تصاعدية">
-<title>من سيربح المليون</title>
+<meta name="description" content="من سيربح الكوبون - لعبة أسئلة عربية تكسب فيها كوبونات وتشتري بها أنماطًا">
+<title>من سيربح الكوبون</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -26,10 +26,10 @@
 <!-- شاشة الافتتاح: تستخدم assets/logo.png إن وُجد، وإلا تعرض شاشة نصية نظيفة -->
 <div id="splash" class="splash" role="status" aria-label="جارٍ فتح اللعبة">
   <div class="splash-inner">
-    <img id="splashLogo" class="splash-logo" src="./assets/logo.png" alt="من سيربح المليون" width="176" height="176" hidden>
+    <img id="splashLogo" class="splash-logo" src="./assets/logo.png" alt="من سيربح الكوبون" width="176" height="176" hidden>
     <div id="splashFallback" class="splash-fallback">
       <span class="splash-mark" aria-hidden="true">؟</span>
-      <span class="splash-word">من سيربح <b>المليون</b></span>
+      <span class="splash-word">من سيربح <b>الكوبون</b></span>
     </div>
     <span class="splash-bar" aria-hidden="true"><i></i></span>
   </div>
@@ -71,14 +71,22 @@
 
     <h1 class="title">
       <span class="title-top">من سيربح</span>
-      <span class="title-gold">المليون</span>
+      <span class="title-gold">الكوبون</span>
     </h1>
-    <p class="tagline">خمسة عشر سؤالًا تفصلك عن مليون</p>
+    <p class="tagline">خمسة عشر سؤالًا، وكل إجابة صحيحة خمسة كوبونات</p>
 
     <div class="best-card">
       <span class="best-label">أفضل نتيجة</span>
       <strong class="best-value" id="bestValue">0</strong>
       <span class="best-sub" id="bestSub">لم تلعب بعد</span>
+    </div>
+
+    <div class="wallet-card">
+      <div class="wallet-info">
+        <span class="wallet-label">رصيد الكوبونات</span>
+        <strong class="wallet-value" id="couponBalance">0</strong>
+      </div>
+      <button id="btnShop" class="btn-shop" type="button">متجر الأنماط</button>
     </div>
 
     <button id="btnStart" class="btn btn-gold btn-start" type="button">
@@ -103,7 +111,7 @@
       <header class="topbar">
         <button id="ladderToggle" class="chip chip-ladder" type="button" aria-expanded="false" aria-controls="ladder">
           <span>السلم</span>
-          <span class="chip-prize" id="chipPrize">1,000</span>
+          <span class="chip-prize" id="chipPrize">◆ 5</span>
         </button>
 
         <div class="q-counter">
@@ -111,6 +119,11 @@
           <b id="qNumber">1</b>
           <span class="q-counter-sep">/</span>
           <span class="q-counter-total">15</span>
+        </div>
+
+        <div class="coupon-chip" title="رصيد الكوبونات">
+          <span class="coupon-chip-mark" aria-hidden="true">◆</span>
+          <b id="gameCoupons">0</b>
         </div>
 
         <div class="timer" id="timer" role="timer" aria-live="off">
@@ -126,7 +139,7 @@
       <div class="question-block">
         <div class="q-meta">
           <span class="q-cat" id="qCat">معلومات عامة</span>
-          <span class="q-stake" id="qStake">1,000</span>
+          <span class="q-stake" id="qStake">◆ 5</span>
         </div>
         <h2 class="q-text" id="qText">…</h2>
       </div>
@@ -180,13 +193,34 @@
 
     <aside class="ladder" id="ladder" aria-label="سلم الجوائز">
       <div class="ladder-head">
-        <span>سلم الجوائز</span>
+        <span>سلم الكوبونات</span>
         <button class="ladder-close" id="ladderClose" type="button" aria-label="إغلاق السلم">×</button>
       </div>
       <ol class="ladder-list" id="ladderList"></ol>
     </aside>
     <div class="backdrop" id="backdrop" hidden></div>
 
+  </div>
+</section>
+
+<!-- ============ SHOP ============ -->
+<section id="screen-shop" class="screen" aria-label="متجر الأنماط">
+  <div class="shop-inner">
+    <header class="shop-head">
+      <button id="shopBack" class="shop-back" type="button" aria-label="رجوع">رجوع</button>
+      <h2 class="shop-title">متجر الأنماط</h2>
+      <div class="shop-wallet">
+        <span>رصيدك</span>
+        <b id="shopBalance">0</b>
+      </div>
+    </header>
+
+    <p class="shop-hint">كل إجابة صحيحة تمنحك 5 كوبونات. استبدل كوبوناتك بأنماط جديدة تلوّن اللعبة كلها.</p>
+
+    <div class="shop-grid" id="shopGrid"></div>
+
+    <p class="shop-note">رصيدك يبقى محفوظًا على هذا الجهاز.</p>
+    <div class="shop-toast" id="shopToast" role="status" aria-live="polite"></div>
   </div>
 </section>
 
@@ -198,15 +232,17 @@
     <p class="result-line" id="resultLine">أحسنت المحاولة</p>
 
     <div class="result-amount">
-      <span class="result-amount-label">ربحت</span>
+      <span class="result-amount-label">كوبونات هذه الجولة</span>
       <strong class="result-amount-value" id="resultAmount">0</strong>
     </div>
 
     <p class="result-detail" id="resultDetail"></p>
+    <p class="result-coupons" id="resultCoupons" hidden></p>
     <p class="result-record" id="resultRecord" hidden>نتيجة جديدة! أفضل نتيجة لك الآن</p>
 
     <div class="result-actions">
       <button id="btnRestart" class="btn btn-gold" type="button">العب مرة أخرى</button>
+      <button id="btnShop2" class="btn btn-ghost" type="button">متجر الأنماط</button>
       <button id="btnHome" class="btn btn-ghost" type="button">الشاشة الرئيسية</button>
     </div>
   </div>
@@ -214,6 +250,7 @@
 </section>
 
 <script src="./js/questions.js"></script>
+<script src="./js/shop.js"></script>
 <script src="./js/app.js"></script>
 </body>
 </html>

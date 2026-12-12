@@ -1,11 +1,12 @@
 /* عامل الخدمة — يعمل التطبيق بدون إنترنت بعد أول تحميل */
-var CACHE_VERSION = 'msw-millionaire-v2';
+var CACHE_VERSION = 'msw-millionaire-v5';
 
 var PRECACHE = [
   './',
   './index.html',
   './css/styles.css',
   './js/questions.js',
+  './js/shop.js',
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon.svg',
